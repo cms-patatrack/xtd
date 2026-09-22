@@ -16,6 +16,7 @@
 #include "common/hip/validate.h"
 #include "mpfr_log1p.h"
 
+constexpr int ulps_half = 1;
 constexpr int ulps_single = 1;
 constexpr int ulps_double = 1;
 
@@ -24,6 +25,10 @@ TEST_CASE("xtd::log1p", "[log1p][hip]") {
   DYNAMIC_SECTION("HIP platform: " << platform.name()) {
     for (const auto& device : platform.devices()) {
       DYNAMIC_SECTION("HIP device " << device.index() << ": " << device.name()) {
+        SECTION("xtd::float16_t xtd::log1p(xtd::float16_t)") {
+          validate<xtd::float16_t, xtd::float16_t, xtd::log1p, mpfr_log1pf16>(device, ulps_half);
+        }
+
         SECTION("float xtd::log1p(float)") {
           validate<float, float, xtd::log1p, mpfr_log1pf>(device, ulps_single);
         }
@@ -34,6 +39,10 @@ TEST_CASE("xtd::log1p", "[log1p][hip]") {
 
         SECTION("double xtd::log1p(int)") {
           validate<double, int, xtd::log1p, mpfr_log1p>(device, ulps_double);
+        }
+
+        SECTION("xtd::float16_t xtd::log1pf16(xtd::float16_t)") {
+          validate<xtd::float16_t, xtd::float16_t, xtd::log1pf16, mpfr_log1pf16>(device, ulps_half);
         }
 
         SECTION("float xtd::log1pf(float)") {

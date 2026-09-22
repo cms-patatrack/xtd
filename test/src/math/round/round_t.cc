@@ -19,12 +19,17 @@
 #include "common/cpu/validate.h"
 #include "mpfr_round.h"
 
+constexpr int ulps_half = 0;
 constexpr int ulps_single = 0;
 constexpr int ulps_double = 0;
 
 TEST_CASE("xtd::round", "[round][cpu]") {
   const auto& device = test::cpu::device();
   DYNAMIC_SECTION("CPU: " << device.name()) {
+    SECTION("xtd::float16_t xtd::round(xtd::float16_t)") {
+      validate<xtd::float16_t, xtd::float16_t, xtd::round, mpfr_roundf16>(device, ulps_half);
+    }
+
     SECTION("float xtd::round(float)") {
       validate<float, float, xtd::round, mpfr_roundf>(device, ulps_single);
     }
@@ -35,6 +40,10 @@ TEST_CASE("xtd::round", "[round][cpu]") {
 
     SECTION("double xtd::round(int)") {
       validate<double, int, xtd::round, mpfr_round>(device, ulps_double);
+    }
+
+    SECTION("xtd::float16_t xtd::round(xtd::float16_t)") {
+      validate<xtd::float16_t, xtd::float16_t, xtd::roundf16, mpfr_roundf16>(device, ulps_half);
     }
 
     SECTION("float xtd::roundf(float)") {
