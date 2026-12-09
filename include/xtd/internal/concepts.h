@@ -15,10 +15,7 @@
 namespace xtd {
 
   template <typename T>
-  concept Numeric = requires {
-    std::is_arithmetic_v<T>;
-    requires sizeof(T) <= 8;
-  };
+  concept Numeric = std::is_arithmetic_v<T> && (sizeof(T) <= 8);
 
   template <typename T>
   concept floating_point = std::floating_point<std::remove_cvref_t<T>> ||
