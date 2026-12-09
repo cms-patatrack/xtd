@@ -44,7 +44,7 @@ jobs:
         working-directory: test
         run: |
           source /opt/intel/oneapi/setvars.sh
-          make -k -j`nproc` build CXX_STD=${{ matrix.std }}
+          make -k -j`nproc` build CXX_STD=${{ matrix.std }} CUDA_DEVICE_STD=-std=c++20
 
       - name: Run tests (${{ matrix.std }})
         working-directory: test
@@ -90,7 +90,7 @@ jobs:
         working-directory: test
         run: |
           source /opt/intel/oneapi/setvars.sh
-          make -k -j`nproc` build USE_CLANG=1 CXX_STD=${{ matrix.std }}
+          make -k -j`nproc` build USE_CLANG=1 CXX_STD=${{ matrix.std }} CUDA_DEVICE_STD=-std=c++20
 
       - name: Run tests with clang (${{ matrix.std }})
         working-directory: test
@@ -130,7 +130,7 @@ jobs:
         working-directory: test
         run: |
           source /opt/intel/oneapi/setvars.sh
-          make -k -j`nproc` build USE_CLANG=1 CXX_STD=${{ matrix.std }} CPU_FLAGS=-mavx512fp16
+          make -k -j`nproc` build USE_CLANG=1 CXX_STD=${{ matrix.std }} CPU_FLAGS=-mavx512fp16 CUDA_DEVICE_STD=-std=c++20
 
   clang-no-_Float16:
     needs: gcc
@@ -164,4 +164,4 @@ jobs:
         working-directory: test
         run: |
           source /opt/intel/oneapi/setvars.sh
-          make -k -j`nproc` build USE_CLANG=1 CXX_STD=${{ matrix.std }} CPU_FLAGS="$(g++ -dM -E -x c++ /dev/null | awk '/__FLT16_/{printf "-U%s ", $2}')"
+          make -k -j`nproc` build USE_CLANG=1 CXX_STD=${{ matrix.std }} CPU_FLAGS="$(g++ -dM -E -x c++ /dev/null | awk '/__FLT16_/{printf "-U%s ", $2}')" CUDA_DEVICE_STD=-std=c++20

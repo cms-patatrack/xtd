@@ -47,13 +47,13 @@
 #include <sycl/sycl.hpp>
 #endif
 
-#if defined(__STDCPP_FLOAT16_T__) && __has_include(<stdfloat>)
+#if defined(XTD_TARGET_CPU) && defined(__STDCPP_FLOAT16_T__) && __has_include(<stdfloat>)
 #include <stdfloat>
 #define XTD_HAS_STDFLOAT16
 namespace xtd::detail { using float16_t = std::float16_t; }
-#elif defined(__FLT16_MAX__) && !(defined(XTD_TARGET_CUDA) || defined(XTD_TARGET_HIP) || defined(XTD_TARGET_SYCL))
-namespace xtd::detail { using float16_t = _Float16; }
+#elif defined(XTD_TARGET_CPU) && defined(__FLT16_MAX__)
 #define XTD_HAS_STDFLOAT16
+namespace xtd::detail { using float16_t = _Float16; }
 #else
 #undef XTD_HAS_STDFLOAT16
 #endif

@@ -31,8 +31,8 @@ space := $() $()
 comma := $(),$()
 
 # C++ standard for host (CPU) code; device code is always C++20
-CXX_STD ?= c++20
-DEVICE_STD := -std=c++20
+CXX_STD := c++20
+DEVICE_STD := -std=$(CXX_STD)
 
 # compilation flags used by all compilers and backends
 COMMON_FLAGS := -O2 -g
@@ -82,7 +82,8 @@ else
     CUDA_ARCH := $(CUDA_DETECTED_ARCH)
   endif
   CUDA_HOST_CXX := g++
-  CUDA_CXXFLAGS := $(DEVICE_STD) $(COMMON_FLAGS) $(foreach ARCH,$(CUDA_ARCH),-gencode arch=compute_$(ARCH),code=[sm_$(ARCH),compute_$(ARCH)]) -Wno-deprecated-gpu-targets -Xcudafe --diag_suppress=esa_on_defaulted_function_ignored --prec-div true --prec-sqrt true --fmad true --expt-relaxed-constexpr --extended-lambda --generate-line-info --source-in-ptx --display-error-number --threads $(words $(CUDA_ARCH)) -ccbin $(CUDA_HOST_CXX) --compiler-options '$(HOST_CXXFLAGS)' -I$(CUDA_BASE)/include
+	CUDA_DEVICE_STD ?= -std=$(CXX_STD)
+  CUDA_CXXFLAGS := $(CUDA_DEVICE_STD) $(COMMON_FLAGS) $(foreach ARCH,$(CUDA_ARCH),-gencode arch=compute_$(ARCH),code=[sm_$(ARCH),compute_$(ARCH)]) -Wno-deprecated-gpu-targets -Xcudafe --diag_suppress=esa_on_defaulted_function_ignored --prec-div true --prec-sqrt true --fmad true --expt-relaxed-constexpr --extended-lambda --generate-line-info --source-in-ptx --display-error-number --threads $(words $(CUDA_ARCH)) -ccbin $(CUDA_HOST_CXX) --compiler-options '$(HOST_CXXFLAGS)' -I$(CUDA_BASE)/include
   CUDA_LDFLAGS  := -L$(CUDA_LIBDIR) -L$(CUDA_LIBDIR)/stubs -lcudart -lcudadevrt -lnvidia-ml -Wl,-rpath,$(CUDA_LIBDIR) $(LDFLAGS)
 
   # Make sure the tests can find the CUDA libraries
